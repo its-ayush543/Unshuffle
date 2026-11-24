@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Unshuffle
 
-## Getting Started
+Your Spotify Liked Songs, unshuffled into a playlist for every mood.
 
-First, run the development server:
+Sign in with Spotify, and Unshuffle suggests vibe playlists (late-night drive, gym mode, rainy day…) built from your own liked songs. Keep the ones you like and they're saved to your Spotify library.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Status
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- [x] Sign in with Spotify (OAuth, tokens in httpOnly cookies, auto-refresh)
+- [x] Fetch and list all Liked Songs
+- [x] Tag each song's vibe (Last.fm tags + Claude), cached in `.cache/` so each song is labelled once
+- [x] Group songs into suggested vibe playlists (16 vibes, min 8 songs each)
+- [x] Review, rename, remove songs, and save chosen playlists to Spotify
+- [ ] Swap the `.cache/` JSON files for a real database before deploying
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Create a Spotify app** at <https://developer.spotify.com/dashboard>
+   - Redirect URI: `http://127.0.0.1:3000/api/auth/callback` (Spotify requires `127.0.0.1`, not `localhost`)
+   - API: tick **Web API**
+   - Under **User Management**, add the email of every Spotify account that will log in (development mode only allows listed users)
+2. **Add your keys:** copy `.env.example` to `.env.local` and fill in:
+   - the Spotify Client ID and Client Secret
+   - `GROQ_API_KEY`, free from <https://console.groq.com/keys>. This AI labels each song's vibe. Gemini or Claude keys also work; see `.env.example`.
+   - `LASTFM_API_KEY` (optional, free) from <https://www.last.fm/api/account/create>. Listener tags make the labels more accurate.
+3. **Run it:**
+   ```bash
+   npm install
+   npm run dev
+   ```
+   Open <http://127.0.0.1:3000>.
 
-## Learn More
+## Project layout
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | What it does |
+| --- | --- |
+| `src/lib/spotify.ts` | Spotify token exchange and Web API calls |
+| `src/lib/session.ts` | Reads and writes the login cookies |
+| `src/app/api/auth/*` | `login`, `callback`, `refresh`, `logout` routes |
+| `src/app/page.tsx` | Landing page |
+| `src/app/library/page.tsx` | Signed-in page |
+| `src/app/library/unshuffler.tsx` | Progress bar, playlist cards, save button |
+| `src/app/api/analyze/route.ts` | Fetches songs → Last.fm tags → Claude labels → suggestions (streams progress) |
+| `src/app/api/playlists/route.ts` | Saves one chosen playlist to Spotify |
+| `src/lib/vibes.ts` | The vibe list and the Claude labelling call |
+| `src/lib/lastfm.ts` | Last.fm tag lookups |
+| `src/lib/playlists.ts` | Groups labelled songs into playlists |
