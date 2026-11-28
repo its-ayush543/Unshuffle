@@ -49,8 +49,9 @@ export type SongInput = { id: string; title: string; artists: string[]; album: s
 // v2: new vibe catalogue (v1 labels used the old generic vibes, so they're not reused).
 const vibeCache = new JsonCache<SongVibe>("song-vibes-v2");
 
-export function getCachedVibe(trackId: string) {
-  return vibeCache.get(trackId);
+/** Cached labels for these tracks; songs never labelled are left out. */
+export function getCachedVibes(trackIds: string[]) {
+  return vibeCache.getMany(trackIds);
 }
 
 // ---------- Prompt ----------

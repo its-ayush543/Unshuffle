@@ -8,10 +8,10 @@ Sign in with Spotify, and Unshuffle suggests vibe playlists (late-night drive, g
 
 - [x] Sign in with Spotify (OAuth, tokens in httpOnly cookies, auto-refresh)
 - [x] Fetch and list all Liked Songs
-- [x] Tag each song's vibe (Last.fm tags + Claude), cached in `.cache/` so each song is labelled once
-- [x] Group songs into suggested vibe playlists (16 vibes, min 8 songs each)
+- [x] Tag each song's vibe (Last.fm tags + AI), cached so each song is labelled once
+- [x] Group songs into suggested vibe playlists (23 vibes, min 8 songs each)
 - [x] Review, rename, remove songs, and save chosen playlists to Spotify
-- [ ] Swap the `.cache/` JSON files for a real database before deploying
+- [x] Upstash Redis cache when deployed (JSON files in `.cache/` locally)
 
 ## Setup
 
@@ -30,6 +30,13 @@ Sign in with Spotify, and Unshuffle suggests vibe playlists (late-night drive, g
    ```
    Open <http://127.0.0.1:3000>.
 
+## Deploying to Vercel
+
+1. **Create a free Redis database** at <https://console.upstash.com> (or from the Vercel project's **Storage** tab → Upstash). Copy its REST URL and token.
+2. *(Optional)* Put them in `.env.local` and run `npm run upload-cache` to copy the labels you've already made locally, so they aren't redone.
+3. **Import the repo** at <https://vercel.com/new> and add these environment variables: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `GROQ_API_KEY`, `LASTFM_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, and `APP_URL` set to the site address (e.g. `https://unshuffle.vercel.app`).
+4. **In the Spotify dashboard**, add `<APP_URL>/api/auth/callback` as a Redirect URI, and add the email of everyone who will log in under **User Management**.
+
 ## Project layout
 
 | Path | What it does |
@@ -40,8 +47,9 @@ Sign in with Spotify, and Unshuffle suggests vibe playlists (late-night drive, g
 | `src/app/page.tsx` | Landing page |
 | `src/app/library/page.tsx` | Signed-in page |
 | `src/app/library/unshuffler.tsx` | Progress bar, playlist cards, save button |
-| `src/app/api/analyze/route.ts` | Fetches songs → Last.fm tags → Claude labels → suggestions (streams progress) |
+| `src/app/api/analyze/route.ts` | Fetches songs → Last.fm tags → AI labels → suggestions (streams progress) |
 | `src/app/api/playlists/route.ts` | Saves one chosen playlist to Spotify |
-| `src/lib/vibes.ts` | The vibe list and the Claude labelling call |
+| `src/lib/vibes.ts` | The vibe list and the AI labelling calls (Groq, Gemini, Claude) |
+| `src/lib/cache.ts` | Label cache: Upstash Redis when configured, else `.cache/` files |
 | `src/lib/lastfm.ts` | Last.fm tag lookups |
 | `src/lib/playlists.ts` | Groups labelled songs into playlists |

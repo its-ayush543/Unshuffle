@@ -4,7 +4,7 @@ import { getTags, lastfmEnabled } from "@/lib/lastfm";
 import { suggestPlaylists } from "@/lib/playlists";
 import { getAccessTokenForRoute } from "@/lib/session";
 import { getAllLikedSongs, SpotifyAuthError } from "@/lib/spotify";
-import { getCachedVibe, labelAll, type SongInput, type SongVibe } from "@/lib/vibes";
+import { getCachedVibes, labelAll, type SongInput, type SongVibe } from "@/lib/vibes";
 
 // Labelling 500 songs can take a few minutes on a free tier.
 export const maxDuration = 300;
@@ -33,13 +33,8 @@ export async function POST() {
         send({ type: "progress", stage: "songs", done: 1, total: 1 });
 
         // Songs we've already labelled (by any previous run) are free.
-        const labels: Record<string, SongVibe> = {};
-        const todo: typeof tracks = [];
-        for (const t of tracks) {
-          const cached = await getCachedVibe(t.id);
-          if (cached) labels[t.id] = cached;
-          else todo.push(t);
-        }
+        const labels: Record<string, SongVibe> = await getCachedVibes(tracks.map((t) => t.id));
+        const todo = tracks.filter((t) => !labels[t.id]);
 
         // 1. Last.fm tags for the new songs.
         let tagged = 0;
