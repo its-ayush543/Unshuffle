@@ -30,6 +30,37 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Landing page: album covers drifting in the background. */
+@keyframes cover-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r));
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) rotate(calc(var(--r) + 4deg));
+  }
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+.cover-float {
+  transform: rotate(var(--r));
+  animation:
+    cover-in 0.8s ease-out var(--fade-delay) backwards,
+    cover-float var(--float-duration) ease-in-out var(--float-delay) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-float {
+    animation: none;
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
