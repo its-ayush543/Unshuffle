@@ -21,7 +21,9 @@ async function ErrorMessage({ searchParams }: { searchParams: PageProps<"/">["se
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="relative isolate flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-24 text-center">
-      <FloatingCovers />
+      <Suspense fallback={null}>
+        <FloatingCovers />
+      </Suspense>
       <div className="relative flex w-full flex-col items-center">
       <p className="mb-4 text-sm font-medium uppercase tracking-[0.2em] text-accent">Unshuffle</p>
       <h1 className="max-w-2xl text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">

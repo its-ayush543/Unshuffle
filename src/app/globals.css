@@ -30,14 +30,20 @@
   --font-mono: var(--font-geist-mono);
 }
 
-/* Landing page: album covers drifting in the background. */
-@keyframes cover-float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(var(--r));
+/* Landing page: album covers wandering in the background.
+   Each cover sets its own random waypoints (--x1..3, --y1..3, --r0..3). */
+@keyframes cover-wander {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0));
   }
-  50% {
-    transform: translate3d(0, -18px, 0) rotate(calc(var(--r) + 4deg));
+  33% {
+    transform: translate3d(var(--x1), var(--y1), 0) rotate(var(--r1));
+  }
+  66% {
+    transform: translate3d(var(--x2), var(--y2), 0) rotate(var(--r2));
+  }
+  100% {
+    transform: translate3d(var(--x3), var(--y3), 0) rotate(var(--r3));
   }
 }
 
@@ -49,10 +55,10 @@
 }
 
 .cover-float {
-  transform: rotate(var(--r));
+  transform: rotate(var(--r0));
   animation:
     cover-in 0.8s ease-out var(--fade-delay) backwards,
-    cover-float var(--float-duration) ease-in-out var(--float-delay) infinite;
+    cover-wander var(--wander-duration) ease-in-out var(--wander-delay) infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
