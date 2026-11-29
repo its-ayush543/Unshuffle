@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import type { AnalyzeEvent } from "@/app/api/analyze/route";
 import type { SuggestedPlaylist } from "@/lib/playlists";
 import type { Track } from "@/lib/spotify";
+import { SortingCovers } from "./sorting-covers";
 
 type Draft = SuggestedPlaylist & {
   title: string; // editable name
@@ -145,6 +146,7 @@ export function Unshuffler({ demo = false }: { demo?: boolean }) {
     const pct = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
     return (
       <section className="rounded-2xl border border-line bg-surface p-8" aria-live="polite">
+        <SortingCovers />
         <p className="font-medium">{progress ? STAGE_LABEL[progress.stage] : "Starting…"}</p>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
           <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
