@@ -16,7 +16,7 @@ to your Spotify account.
 - **Audience:** young, mostly desi listeners (Hindi, Punjabi, Haryanvi, Urdu, English and more).
 - **Purpose:** the owner's portfolio/resume project, so it should look polished and feel non-generic.
 - **Live:** https://unshuffle-devx.vercel.app
-- **Repo:** https://github.com/its-ayush543/Unshuffle (private, branch `main`; pushing to `main` deploys to production).
+- **Repo:** https://github.com/its-ayush543/Unshuffle (public since 2026-11-29, branch `main`; pushing to `main` deploys to production).
 
 ## Product decisions (don't undo these without asking)
 
