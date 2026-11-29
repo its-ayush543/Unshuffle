@@ -87,4 +87,15 @@ to your Spotify account.
 
 ## Ideas / next up
 
-- More features were planned after deployment; ask the owner what's next.
+Recruiter demo plan (agreed 2026-11-29). Recruiters can't sign in because of Spotify's development-mode allowlist.
+1. **No-login `/demo`** (built): `src/app/demo/page.tsx` renders `<Unshuffler demo />`, and `/api/demo` streams the same
+   events as `/api/analyze` from `src/data/demo-library.json`. That snapshot holds 300 of the owner's labelled Liked Songs,
+   chosen so every vibe keeps at least 10 songs; it makes 20 playlists. Saving is off in the demo. The landing page links to it.
+   Rebuild the snapshot with `npm run demo-snapshot`. It reads public open.spotify.com track pages, not the Web API: on
+   2026-11-29, parallel Web API lookups got the app's credentials rate-limited for about 24h.
+2. Create 3–4 public playlists from the demo results and link them from the demo's save notice.
+3. A "How it works" section (pipeline diagram + engineering highlights) and a GitHub link.
+4. A 30–60s screen-recorded walkthrough (the owner records it).
+5. A friendly message when a Spotify account that isn't on the allowlist tries to sign in.
+
+**Spotify rate limits:** never fire Spotify Web API calls in parallel from scripts. A 429 can come with a Retry-After of about 24h.

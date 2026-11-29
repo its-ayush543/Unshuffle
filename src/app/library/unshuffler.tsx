@@ -21,8 +21,13 @@ const STAGE_LABEL: Record<Progress["stage"], string> = {
   vibes: "Working out the vibe of each song",
 };
 
-export function Unshuffler() {
+/**
+ * `demo`: run on the frozen demo library (/api/demo) instead of the signed-in user's songs.
+ * Everything works the same except saving, which needs a Spotify login.
+ */
+export function Unshuffler({ demo = false }: { demo?: boolean }) {
   const [phase, setPhase] = useState<"idle" | "running" | "done" | "error">("idle");
+  const [demoSaveNotice, setDemoSaveNotice] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tracks, setTracks] = useState<Map<string, Track>>(new Map());
@@ -34,8 +39,8 @@ export function Unshuffler() {
     setError(null);
     setProgress(null);
     try {
-      const res = await fetch("/api/analyze", { method: "POST" });
-      if (res.status === 401) {
+      const res = await fetch(demo ? "/api/demo" : "/api/analyze", { method: "POST" });
+      if (res.status === 401 && !demo) {
         // A full navigation is intended: the refresh route handler sets cookies and redirects back.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.href = "/api/auth/refresh?next=/library";
@@ -80,6 +85,10 @@ export function Unshuffler() {
   }
 
   async function saveSelected() {
+    if (demo) {
+      setDemoSaveNotice(true);
+      return;
+    }
     for (const d of drafts.filter((d) => d.selected && d.save.state !== "saved")) {
       update(d.vibe, () => ({ save: { state: "saving" } }));
       try {
@@ -105,8 +114,17 @@ export function Unshuffler() {
       <section className="rounded-2xl border border-line bg-surface p-8 text-center">
         <h2 className="text-xl font-semibold">Ready to unshuffle?</h2>
         <p className="mx-auto mt-2 max-w-md text-muted">
-          We&apos;ll read your Liked Songs, figure out the vibe of each one, and suggest playlists. The first run takes a
-          minute or two; after that it&apos;s much faster.
+          {demo ? (
+            <>
+              See what Unshuffle does with a real library of Liked Songs: every song gets a vibe, and the songs are
+              grouped into playlists you can browse and edit.
+            </>
+          ) : (
+            <>
+              We&apos;ll read your Liked Songs, figure out the vibe of each one, and suggest playlists. The first run takes
+              a minute or two; after that it&apos;s much faster.
+            </>
+          )}
         </p>
         {error && (
           <p role="alert" className="mx-auto mt-6 max-w-md rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600 dark:text-red-400">
@@ -117,7 +135,7 @@ export function Unshuffler() {
           onClick={analyze}
           className="mt-6 h-12 rounded-full bg-accent px-8 font-semibold text-black transition hover:brightness-110"
         >
-          {phase === "error" ? "Try again" : "Unshuffle my library"}
+          {phase === "error" ? "Try again" : demo ? "Unshuffle the demo library" : "Unshuffle my library"}
         </button>
       </section>
     );
@@ -145,7 +163,16 @@ export function Unshuffler() {
           <h2 className="text-xl font-semibold">{drafts.length} playlists suggested</h2>
           <p className="text-sm text-muted">
             Tick the ones you want, tweak names or remove songs, then save them to Spotify.
+          </p>
+          {demoSaveNotice && (
+            <p role="status" className="mt-2 rounded-lg border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
+              Saving is turned off in the demo, because it needs a Spotify account.{" "}
+              <a href="/api/auth/login" className="font-medium text-accent underline">
+                Connect Spotify
+              </a>{" "}
+              to unshuffle and save your own Liked Songs.
             </p>
+          )}
           {summary && summary.unlabelled > 0 && (
             <p className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
               {summary.unlabelled} of {summary.total} songs aren&apos;t labelled yet. {summary.warning ?? "Re-run to try them again."}

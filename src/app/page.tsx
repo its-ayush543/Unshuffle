@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { FloatingCovers } from "./floating-covers";
 
@@ -44,6 +45,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
       >
         Connect with Spotify
       </a>
+      <Link href="/demo" className="mt-4 text-sm font-medium text-muted underline-offset-4 hover:text-foreground hover:underline">
+        or try the demo, no login needed →
+      </Link>
       <p className="mt-4 text-xs text-muted">
         We only read your Liked Songs. Nothing is posted or changed until you choose to save a playlist.
       </p>
